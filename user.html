@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | Secure Access Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(7, 33, 21, 0.44);
+            --glass-border: rgba(174, 255, 210, 0.34);
+            --text-primary: #ecfff4;
+            --text-muted: #9ecdb3;
+            --success: #62ef9f;
+            --radius: 16px;
+            --transition: all 0.3s ease;
+            /* alert variables */
+            --warning-bg: rgba(255, 198, 109, 0.2);
+            --warning-border: rgba(255, 198, 109, 0.45);
+            --danger-bg: rgba(255, 107, 107, 0.2);
+            --danger-border: rgba(255, 107, 107, 0.45);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100dvh;
+            font-family: "Rajdhani", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 16% 14%, rgba(121, 255, 180, 0.16), transparent 38%),
+                radial-gradient(circle at 88% 20%, rgba(216, 255, 236, 0.12), transparent 36%),
+                radial-gradient(circle at 50% 100%, rgba(47, 122, 82, 0.32), transparent 58%),
+                linear-gradient(150deg, #03130b 0%, #051f14 42%, #04140d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: -20%;
+            background:
+                linear-gradient(120deg, rgba(153, 255, 206, 0.06), rgba(0, 0, 0, 0) 30%),
+                radial-gradient(circle at center, rgba(90, 212, 147, 0.2), transparent 62%);
+            filter: blur(14px);
+            animation: pulseGlow 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        body::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+            opacity: 0.24;
+            animation: moveGrid 18s linear infinite;
+            pointer-events: none;
+        }
+        .cyber-backdrop { position: absolute; inset: 0; pointer-events: none; }
+        .pent-ring, .pent-core {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+            clip-path: polygon(50% 2%, 97% 36%, 79% 94%, 21% 94%, 3% 36%);
+        }
+        .pent-ring {
+            width: min(58vw, 400px);
+            aspect-ratio: 1;
+            border: 2px solid rgba(170, 255, 208, 0.54);
+            box-shadow: 0 0 22px rgba(104, 255, 180, 0.35), inset 0 0 14px rgba(92, 211, 142, 0.35);
+            animation: pentFloat 10s ease-in-out infinite;
+        }
+        .pent-core {
+            width: min(48vw, 320px);
+            aspect-ratio: 1;
+            background: linear-gradient(180deg, rgba(23, 120, 72, 0.16), rgba(10, 58, 35, 0.3));
+            border: 1px solid rgba(163, 248, 198, 0.24);
+            animation: pentSpin 16s linear infinite;
+        }
+        .particle {
+            position: absolute;
+            width: 5px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(192, 255, 221, 0.7);
+            box-shadow: 0 0 10px rgba(192, 255, 221, 0.9);
+            opacity: 0.4;
+            animation: floatParticle 10s ease-in-out infinite;
+        }
+        .particle.p1 { top: 14%; left: 18%; animation-delay: 0s; }
+        .particle.p2 { top: 26%; left: 82%; animation-delay: 1.4s; }
+        .particle.p3 { top: 72%; left: 14%; animation-delay: 2.2s; }
+        .particle.p4 { top: 78%; left: 84%; animation-delay: 3.1s; }
+        .particle.p5 { top: 38%; left: 11%; animation-delay: 4.3s; }
+        .particle.p6 { top: 44%; left: 90%; animation-delay: 5.2s; }
+        /* flash styles */
+        .flash-messages { display: grid; gap: 10px; margin: 14px 0; }
+        .alert { border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; border: 1px solid transparent; }
+        .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); color: #ffe7bc; }
+        .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: #ffd5d5; }
+        .panel {
+            width: min(720px, 100%);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 24px 50px rgba(0, 18, 10, 0.62);
+            padding: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        h1 {
+            font-family: "Orbitron", sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.3rem);
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .welcome { color: var(--text-muted); margin-bottom: 22px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(156, 238, 191, 0.2);
+            border-radius: 14px;
+            padding: 16px;
+            transition: var(--transition);
+        }
+        .card:hover { transform: translateY(-5px) scale(1.01); }
+        .label {
+            font-size: 0.77rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ecdb3;
+            margin-bottom: 7px;
+        }
+        .value { font-size: 1.02rem; font-weight: 600; }
+        .status-ok { color: var(--success); font-weight: 700; }
+        .security {
+            margin-top: 6px;
+            padding: 16px;
+            background: rgba(98, 239, 159, 0.1);
+            border: 1px solid rgba(98, 239, 159, 0.3);
+            border-radius: 14px;
+            color: #d5ffe5;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .logout {
+            display: inline-flex;
+            margin-top: 22px;
+            text-decoration: none;
+            color: #ebfff4;
+            background: linear-gradient(135deg, #0f8153, #2fcf8f);
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-weight: 700;
+            transition: var(--transition);
+            box-shadow: 0 14px 28px rgba(47, 207, 143, 0.35);
+        }
+        .logout:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 18px 32px rgba(47, 207, 143, 0.5);
+        }
+        @media (max-width: 620px) {
+            .panel { padding: 24px 18px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+        @keyframes moveGrid { from { transform: translateY(0); } to { transform: translateY(42px); } }
+        @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes pentFloat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -52%) scale(1.03); } }
+        @keyframes pentSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes floatParticle { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.35; } 50% { transform: translateY(-14px) scale(1.3); opacity: 0.9; } }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <div class="alert alert-warning">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <div class="cyber-backdrop" aria-hidden="true">
+        <div class="pent-core"></div>
+        <div class="pent-ring"></div>
+        <span class="particle p1"></span>
+        <span class="particle p2"></span>
+        <span class="particle p3"></span>
+        <span class="particle p4"></span>
+        <span class="particle p5"></span>
+        <span class="particle p6"></span>
+    </div>
+    <main class="panel">
+        <h1>User Dashboard</h1>
+        <p class="welcome">Welcome, {{ username }}.</p>
+        <section class="grid" aria-label="Account details">
+            <div class="card">
+                <p class="label">Username</p>
+                <p class="value">{{ username }}</p>
+            </div>
+            <div class="card">
+                <p class="label">Role</p>
+                <p class="value">{{ role.upper() }}</p>
+            </div>
+            <div class="card">
+                <p class="label">Session IP</p>
+                <p class="value">{{ ip }}</p>
+            </div>
+            <div class="card">
+                <p class="label">Status</p>
+                <p class="value status-ok">Active and Protected</p>
+            </div>
+        </section>
+        <div class="security">
+            Security Status: Account integrity verified. Real-time monitoring enabled. Behavioral anomaly checks are active for this session.
+        </div>
+        <a href="/logout" class="logout">Logout</a>
+    </main>
+</body>
+</html>

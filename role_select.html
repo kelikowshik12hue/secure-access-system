@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Access Control | Select Role</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-primary: #ebfff3;
+            --text-secondary: #b7e6cb;
+            --card-bg: rgba(7, 33, 21, 0.44);
+            --card-border: rgba(174, 255, 210, 0.36);
+            --card-shadow: 0 24px 45px rgba(0, 18, 10, 0.62);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+            /* alert colours borrowed from login template */
+            --warning-bg: rgba(255, 198, 109, 0.2);
+            --warning-border: rgba(255, 198, 109, 0.45);
+            --danger-bg: rgba(255, 107, 107, 0.2);
+            --danger-border: rgba(255, 107, 107, 0.45);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100dvh;
+            font-family: "Rajdhani", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 16% 14%, rgba(121, 255, 180, 0.16), transparent 38%),
+                radial-gradient(circle at 88% 20%, rgba(216, 255, 236, 0.12), transparent 36%),
+                radial-gradient(circle at 50% 100%, rgba(47, 122, 82, 0.32), transparent 58%),
+                linear-gradient(150deg, #03130b 0%, #051f14 42%, #04140d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: -30%;
+            background:
+                radial-gradient(circle at center, rgba(189, 255, 219, 0.2), transparent 48%),
+                radial-gradient(circle at 25% 30%, rgba(111, 255, 183, 0.16), transparent 42%);
+            filter: blur(18px);
+            animation: auroraBreath 9s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .cyber-backdrop { position: absolute; inset: 0; pointer-events: none; }
+        .mesh-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(0deg, rgba(212, 255, 230, 0.045) 0 1px, transparent 1px 34px),
+                repeating-linear-gradient(90deg, rgba(212, 255, 230, 0.032) 0 1px, transparent 1px 34px);
+            mask-image: radial-gradient(circle at center, black 34%, transparent 88%);
+            animation: meshDrift 16s linear infinite;
+            opacity: 0.42;
+        }
+        .pent-ring, .pent-core {
+            position: absolute;
+            left: 50%;
+            top: 49%;
+            transform: translate(-50%, -50%);
+            clip-path: polygon(50% 2%, 97% 36%, 79% 94%, 21% 94%, 3% 36%);
+        }
+        .pent-ring {
+            width: min(62vw, 430px);
+            aspect-ratio: 1;
+            border: 2px solid rgba(201, 255, 224, 0.52);
+            box-shadow: 0 0 26px rgba(134, 255, 191, 0.35), inset 0 0 18px rgba(153, 255, 206, 0.26);
+            animation: pentFloat 10s ease-in-out infinite;
+        }
+        .pent-core {
+            width: min(52vw, 340px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(198, 255, 223, 0.3);
+            background: linear-gradient(180deg, rgba(151, 255, 206, 0.08), rgba(9, 44, 28, 0.2));
+            animation: pentSpin 15s linear infinite;
+        }
+        .pent-node {
+            position: absolute;
+            clip-path: polygon(50% 2%, 97% 36%, 79% 94%, 21% 94%, 3% 36%);
+            border: 1px solid rgba(199, 255, 224, 0.34);
+            background: linear-gradient(180deg, rgba(151, 255, 206, 0.08), rgba(9, 44, 28, 0.2));
+            box-shadow: 0 0 12px rgba(129, 255, 190, 0.24);
+            animation: nodePulse 6s ease-in-out infinite;
+        }
+        .pent-node.n1 { width: 100px; height: 96px; left: 16%; top: 21%; animation-delay: 0s; }
+        .pent-node.n2 { width: 74px; height: 70px; right: 17%; top: 26%; animation-delay: 1.8s; }
+        .pent-node.n3 { width: 86px; height: 82px; left: 20%; bottom: 18%; animation-delay: 2.6s; }
+        .pent-node.n4 { width: 60px; height: 58px; right: 21%; bottom: 22%; animation-delay: 3.4s; }
+        .particle {
+            position: absolute;
+            width: 5px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(230, 255, 243, 0.92);
+            box-shadow: 0 0 12px rgba(214, 255, 232, 0.95);
+            opacity: 0.35;
+            animation: sparkle 9s ease-in-out infinite;
+        }
+        /* flash message styles */
+        .flash-messages { display: grid; gap: 10px; margin: 14px 0; }
+        .alert { border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; border: 1px solid transparent; }
+        .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); color: #ffe7bc; }
+        .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: #ffd5d5; }
+        .particle.p1 { top: 14%; left: 18%; animation-delay: 0s; }
+        .particle.p2 { top: 26%; left: 82%; animation-delay: 1.3s; }
+        .particle.p3 { top: 72%; left: 14%; animation-delay: 2.4s; }
+        .particle.p4 { top: 78%; left: 84%; animation-delay: 3.1s; }
+        .particle.p5 { top: 38%; left: 11%; animation-delay: 4.2s; }
+        .particle.p6 { top: 44%; left: 90%; animation-delay: 5.1s; }
+        .layout { width: min(920px, 100%); text-align: center; position: relative; z-index: 2; }
+        .title {
+            font-family: "Orbitron", sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.15;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            color: #f4fff9;
+            text-shadow: 0 0 14px rgba(168, 255, 211, 0.44), 0 0 28px rgba(130, 255, 191, 0.25);
+            animation: titleFlicker 5.4s steps(1, end) infinite;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.08rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 36px;
+        }
+        .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+        .role-card {
+            text-decoration: none;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+            border-radius: var(--radius);
+            padding: 34px 26px;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .role-card::before {
+            content: "";
+            position: absolute;
+            inset: -80% -20%;
+            background: linear-gradient(118deg, rgba(197, 255, 223, 0), rgba(197, 255, 223, 0.2), rgba(197, 255, 223, 0));
+            transform: translateX(-120%) rotate(8deg);
+            transition: transform 0.8s ease;
+        }
+        .role-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 30px 54px rgba(0, 22, 12, 0.8);
+            border-color: rgba(207, 255, 229, 0.92);
+        }
+        .role-card:hover::before { transform: translateX(120%) rotate(8deg); }
+        .role-icon { font-size: 2.2rem; line-height: 1; filter: saturate(0.8) brightness(1.08); }
+        .role-title {
+            font-size: 1.34rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-family: "Orbitron", sans-serif;
+            color: #f4fff9;
+        }
+        .role-desc { color: var(--text-secondary); font-size: 1rem; }
+        .note { margin-top: 22px; font-size: 0.95rem; color: #d8ffe9; opacity: 0.95; letter-spacing: 0.04em; }
+        @media (max-width: 720px) {
+            .role-grid { grid-template-columns: 1fr; }
+            .pent-ring { width: 92vw; }
+        }
+        @keyframes auroraBreath {
+            0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.85; }
+            50% { transform: scale(1.06) translate(-1.2%, 1.2%); opacity: 1; }
+        }
+        @keyframes meshDrift { from { transform: translateY(0); } to { transform: translateY(34px); } }
+        @keyframes pentSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes pentFloat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -52%) scale(1.03); }
+        }
+        @keyframes nodePulse {
+            0%, 100% { transform: scale(1); opacity: 0.65; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+        @keyframes sparkle {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.32; }
+            50% { transform: translateY(-12px) scale(1.28); opacity: 0.9; }
+        }
+        @keyframes titleFlicker {
+            0%, 15%, 22%, 53%, 100% { opacity: 1; }
+            16%, 17%, 54% { opacity: 0.82; }
+            18% { opacity: 0.94; }
+        }
+    </style>
+</head>
+<body>        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="alert alert-warning">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}    <div class="cyber-backdrop" aria-hidden="true">
+        <div class="mesh-overlay"></div>
+        <div class="pent-core"></div>
+        <div class="pent-ring"></div>
+        <div class="pent-node n1"></div>
+        <div class="pent-node n2"></div>
+        <div class="pent-node n3"></div>
+        <div class="pent-node n4"></div>
+        <span class="particle p1"></span>
+        <span class="particle p2"></span>
+        <span class="particle p3"></span>
+        <span class="particle p4"></span>
+        <span class="particle p5"></span>
+        <span class="particle p6"></span>
+    </div>
+    <main class="layout">
+        <h1 class="title">Cyber Security Access</h1>
+        <p class="subtitle">Select Access Role</p>
+        <section class="role-grid" aria-label="Role selection">
+            <a href="/login/user" class="role-card">
+                <span class="role-icon" aria-hidden="true">[USR]</span>
+                <h2 class="role-title">User Login</h2>
+                <p class="role-desc">Access personal workspace and protected resources.</p>
+            </a>
+            <a href="/login/admin" class="role-card">
+                <span class="role-icon" aria-hidden="true">[ADM]</span>
+                <h2 class="role-title">Admin Login</h2>
+                <p class="role-desc">Review policies, threats, logs, and platform controls.</p>
+            </a>
+        </section>
+        <p class="note">Encrypted sessions | Activity monitoring | VPN detection enabled</p>
+    </main>
+</body>
+</html>

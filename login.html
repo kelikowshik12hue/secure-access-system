@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - {{ role.capitalize() }} | Secure Access Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-primary: #ecfff4;
+            --text-muted: #9ecdb3;
+            --card-bg: rgba(7, 33, 21, 0.48);
+            --card-border: rgba(174, 255, 210, 0.36);
+            --input-bg: rgba(255, 255, 255, 0.04);
+            --input-border: rgba(156, 238, 191, 0.34);
+            --danger-bg: rgba(255, 107, 107, 0.2);
+            --danger-border: rgba(255, 107, 107, 0.45);
+            --warning-bg: rgba(255, 198, 109, 0.2);
+            --warning-border: rgba(255, 198, 109, 0.45);
+            --radius: 14px;
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100dvh;
+            font-family: "Rajdhani", sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 16% 14%, rgba(121, 255, 180, 0.16), transparent 38%),
+                radial-gradient(circle at 88% 20%, rgba(216, 255, 236, 0.12), transparent 36%),
+                radial-gradient(circle at 50% 100%, rgba(47, 122, 82, 0.32), transparent 58%),
+                linear-gradient(150deg, #03130b 0%, #051f14 42%, #04140d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: -20%;
+            background:
+                linear-gradient(120deg, rgba(153, 255, 206, 0.06), rgba(0, 0, 0, 0) 30%),
+                radial-gradient(circle at center, rgba(90, 212, 147, 0.2), transparent 62%);
+            filter: blur(14px);
+            animation: pulseGlow 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        body::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+            opacity: 0.24;
+            animation: moveGrid 18s linear infinite;
+            pointer-events: none;
+        }
+        .cyber-backdrop { position: absolute; inset: 0; pointer-events: none; }
+        .pent-ring, .pent-core {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+            clip-path: polygon(50% 2%, 97% 36%, 79% 94%, 21% 94%, 3% 36%);
+        }
+        .pent-ring {
+            width: min(56vw, 360px);
+            aspect-ratio: 1;
+            border: 2px solid rgba(170, 255, 208, 0.58);
+            box-shadow: 0 0 18px rgba(104, 255, 180, 0.45), inset 0 0 14px rgba(92, 211, 142, 0.45);
+            animation: pentFloat 10s ease-in-out infinite;
+        }
+        .pent-core {
+            width: min(46vw, 290px);
+            aspect-ratio: 1;
+            background: linear-gradient(180deg, rgba(23, 120, 72, 0.2), rgba(10, 58, 35, 0.34));
+            border: 1px solid rgba(163, 248, 198, 0.24);
+            filter: drop-shadow(0 0 20px rgba(72, 255, 173, 0.3));
+            animation: pentSpin 14s linear infinite;
+        }
+        .particle {
+            position: absolute;
+            width: 5px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(192, 255, 221, 0.68);
+            box-shadow: 0 0 10px rgba(192, 255, 221, 0.9);
+            opacity: 0.4;
+            animation: floatParticle 10s ease-in-out infinite;
+        }
+        .particle.p1 { top: 14%; left: 18%; animation-delay: 0s; }
+        .particle.p2 { top: 26%; left: 82%; animation-delay: 1.4s; }
+        .particle.p3 { top: 72%; left: 14%; animation-delay: 2.2s; }
+        .particle.p4 { top: 78%; left: 84%; animation-delay: 3.1s; }
+        .particle.p5 { top: 38%; left: 11%; animation-delay: 4.3s; }
+        .particle.p6 { top: 44%; left: 90%; animation-delay: 5.2s; }
+        .login-shell {
+            width: min(460px, 100%);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 26px 55px rgba(0, 18, 10, 0.65);
+            border-radius: 16px;
+            padding: 34px;
+            position: relative;
+            z-index: 2;
+        }
+        .title {
+            font-family: "Orbitron", sans-serif;
+            font-size: clamp(1.7rem, 2.5vw, 2rem);
+            line-height: 1.2;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #f4fff9;
+        }
+        .role-chip {
+            width: fit-content;
+            background: rgba(102, 232, 158, 0.2);
+            border: 1px solid rgba(158, 255, 205, 0.35);
+            color: #c8ffd9;
+            border-radius: 999px;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+        .flash-messages { display: grid; gap: 10px; margin-bottom: 18px; }
+        .alert { border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; border: 1px solid transparent; }
+        .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); color: #ffe7bc; }
+        .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: #ffd5d5; }
+        .field { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: #c5f0d4; font-weight: 600; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        input::placeholder { color: #8db9a0; }
+        input:focus {
+            outline: none;
+            border-color: #86f2bb;
+            box-shadow: 0 0 0 4px rgba(134, 242, 187, 0.15);
+        }
+        .submit-btn {
+            width: 100%;
+            border: 0;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #ebfff4;
+            background: linear-gradient(135deg, #0f8153, #2fcf8f);
+            box-shadow: 0 14px 24px rgba(47, 207, 143, 0.35);
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 18px 32px rgba(47, 207, 143, 0.5);
+        }
+        .back-link { display: inline-flex; margin-top: 18px; color: #b8ead0; text-decoration: none; font-size: 0.9rem; transition: var(--transition); }
+        .back-link:hover { color: #e5fff0; transform: translateX(-2px); }
+        .footer-note { margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 14px; font-size: 0.83rem; color: var(--text-muted); }
+        @media (max-width: 480px) { .login-shell { padding: 26px 20px; } }
+        @keyframes moveGrid { from { transform: translateY(0); } to { transform: translateY(42px); } }
+        @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes pentFloat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -52%) scale(1.03); } }
+        @keyframes pentSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes floatParticle { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.35; } 50% { transform: translateY(-14px) scale(1.3); opacity: 0.9; } }
+    </style>
+</head>
+<body>
+    <div class="cyber-backdrop" aria-hidden="true">
+        <div class="pent-core"></div>
+        <div class="pent-ring"></div>
+        <span class="particle p1"></span>
+        <span class="particle p2"></span>
+        <span class="particle p3"></span>
+        <span class="particle p4"></span>
+        <span class="particle p5"></span>
+        <span class="particle p6"></span>
+    </div>
+    <main class="login-shell">
+        <h1 class="title">Secure Login</h1>
+        <div class="role-chip">{{ role.capitalize() }} Access</div>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        {% if "Invalid" in message or "locked" in message or "temporarily" in message %}
+                            <div class="alert alert-danger">{{ message }}</div>
+                        {% elif "VPN" in message %}
+                            <div class="alert alert-warning">{{ message }}</div>
+                        {% else %}
+                            <div class="alert alert-warning">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter your username">
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="submit-btn">Authenticate</button>
+        </form>
+        <a href="/" class="back-link">Back to Role Selection</a>
+        <p class="footer-note">AI Security Monitoring Enabled</p>
+    </main>
